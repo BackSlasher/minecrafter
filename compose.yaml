@@ -1,0 +1,27 @@
+services:
+  mc_server:
+    image: itzg/minecraft-server
+    tty: true
+    stdin_open: true
+    ports:
+      - "25565:25565"
+    environment:
+      EULA: "TRUE"
+      VERSION: "1.21.4"
+      ONLINE_MODE: "FALSE"
+    volumes:
+      - ./server_data:/data
+    healthcheck:
+      test: mc-health
+      start_period: 1m
+      interval: 5s
+      retries: 20
+  bot:
+    build: bot
+    environment:
+      MC_SERVER: "mc_server:25565"
+    depends_on:
+      mc_server:
+        condition: service_healthy
+        restart: true
+
